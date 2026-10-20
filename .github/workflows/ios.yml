@@ -96,10 +96,10 @@ jobs:
           tar -xzf "${MLX_SRC_FILENAME}"
           cd "${MLX_SRC_DIR}"
 
-          # Upstream MLX 0.25.1 only enables Metal when
-          # CMAKE_SYSTEM_NAME=Darwin and hardcodes `xcrun -sdk macosx`
-          # in CMakeLists.txt. The patch switches both based on
-          # CMAKE_SYSTEM_NAME so iOS gets iphoneos + -mios-version-min.
+          # MLX 0.32.4 enables Metal on iOS, but its AOT kernel build
+          # still hardcodes the macOS SDK and deployment-target flags.
+          # Select the matching device/simulator SDK for Metal version
+          # detection, kernel compilation, and metallib linking.
           # Drop this step once equivalent support lands upstream.
           patch -p1 < "${ROOTDIR}/patches/ios-metal-build.patch"
 
