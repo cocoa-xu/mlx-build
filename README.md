@@ -32,16 +32,16 @@ e.g. `mlx-arm64-apple-darwin-14.0.tar.gz`, `mlx-arm64-apple-darwin-26.2-debug-ji
 
 > **Naming changed at `v0.31.0`.** The deployment-target segment is new. Releases from `v0.31.0` onward use the 8-variant scheme above; earlier releases (`v0.30.x` and below) use the old `mlx-arm64-apple-darwin[-debug][-jit].tar.gz` names (4 variants, no deployment target).
 
-The filename is keyed on the **deployment target**, not `MLX_METAL_VERSION`, because the deployment target is the **decisive factor**: it is the one knob we set, and everything else derives from it. MLX probes the Metal language version with `-mmacosx-version-min=<deployment-target>`, so the deployment target alone determines the Metal version, the minimum OS, and whether the NAX kernels are compiled in:
+The filename includes the **deployment target**, which sets the minimum macOS version. MLX also uses it to select the Metal language version. For MLX `v0.32.4`, our macOS variants have the following NAX support:
 
-| deployment target | `MLX_METAL_VERSION` | runs on | ahead-of-time NAX kernels |
+| deployment target | `MLX_METAL_VERSION` | runs on | NAX support |
 |-------------------|---------------------|---------|----------------------------|
-| `14.0` | `310` (Metal 3.1) | macOS 14+ | ❌ gated out — portable |
-| `26.2` | `400` (Metal 4.0) | macOS 26.2+ | ✅ baked into `mlx.metallib` |
+| `14.0` | `310` (Metal 3.1) | macOS 14+ | Disabled in both AOT and `jit` builds |
+| `26.2` | `400` (Metal 4.0) | macOS 26.2+ | Enabled in both AOT and `jit` builds; requires a compatible GPU |
 
-NAX kernels are MLX's GEMM/attention paths built on Apple's `MetalPerformancePrimitives` (Metal 4 tensor ops); they need the macOS 26 SDK and only run on macOS 26.2+. MLX gates them behind `MLX_METAL_VERSION >= 400 AND MACOS_SDK_VERSION >= 26.2 AND CMAKE_OSX_DEPLOYMENT_TARGET >= 26.2` ([`kernels/CMakeLists.txt`](https://github.com/ml-explore/mlx/blob/v0.32.0/mlx/backend/metal/kernels/CMakeLists.txt#L158)). On our `macos-26` build host the SDK is always ≥ 26.2, so the deployment target alone flips NAX on or off.
+NAX kernels are MLX's GEMM/attention paths built on Apple's `MetalPerformancePrimitives` (Metal 4 tensor ops). Both [AOT kernel compilation](https://github.com/ml-explore/mlx/blob/v0.32.4/mlx/backend/metal/kernels/CMakeLists.txt#L167) and [JIT source generation](https://github.com/ml-explore/mlx/blob/v0.32.4/mlx/backend/metal/CMakeLists.txt#L89) require `MLX_METAL_VERSION >= 400 AND MACOS_SDK_VERSION >= 26.2 AND CMAKE_OSX_DEPLOYMENT_TARGET >= 26.2`. Builds that do not meet these conditions define `MLX_METAL_NO_NAX`, so **`14.0-jit` cannot use NAX even on a newer OS and GPU**.
 
-Use the `14.0` builds for broad compatibility; use `26.2` only if you target macOS 26.2+ and want NAX acceleration compiled in. (The `jit` variants additionally JIT-compile NAX at runtime on 26.2+ hardware, regardless of deployment target.)
+Use the `14.0` builds for broad compatibility. For NAX, choose a `26.2` build, with or without `jit`: AOT builds precompile the NAX kernels, while `jit` builds compile them at runtime. MLX also checks the [runtime OS and GPU architecture](https://github.com/ml-explore/mlx/blob/v0.32.4/mlx/backend/metal/device.cpp#L978) before selecting NAX kernels; a `26.2` build requires macOS 26.2+ and uses NAX only on compatible GPUs.
 
 ### Linux
 
