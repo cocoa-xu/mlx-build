@@ -68,3 +68,18 @@
            ${MLX_METAL_PATH}/mlx.metallib
    DEPENDS ${KERNEL_AIR}
    COMMENT "Building mlx.metallib"
+--- a/mlx/backend/cpu/quantized.cpp
++++ b/mlx/backend/cpu/quantized.cpp
+@@ -1438,8 +1438,10 @@
+   encoder.dispatch([in = array::unsafe_weak_copy(in),
+                     out = array::unsafe_weak_copy(out),
+                     to_fp8 = to_fp8_]() mutable {
+-#if defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__) && \
+-    __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ < 150000
++#if (defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__) && \
++     __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ < 150000) || \
++    (defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__) && \
++     __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__ < 180000)
+     constexpr bool support_float64 = false;
+ #else
+     constexpr bool support_float64 = true;
