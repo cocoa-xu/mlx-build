@@ -96,7 +96,7 @@ jobs:
           tar -xzf "${MLX_SRC_FILENAME}"
           cd "${MLX_SRC_DIR}"
 
-          # MLX 0.32.4 enables Metal on iOS, but its AOT kernel build
+          # MLX 0.32.5 enables Metal on iOS, but its AOT kernel build
           # still hardcodes the macOS SDK and deployment-target flags.
           # Select the matching device/simulator SDK for Metal version
           # detection, kernel compilation, and metallib linking.
