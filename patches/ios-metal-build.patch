@@ -1,6 +1,6 @@
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -182,8 +182,10 @@
+@@ -188,8 +188,10 @@
      add_compile_definitions(MLX_METAL_DEBUG)
    endif()
  
@@ -13,7 +13,7 @@
    if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
      # Get the host macOS version.
      execute_process(
-@@ -222,6 +224,24 @@
+@@ -228,6 +230,24 @@
        OUTPUT_VARIABLE MLX_METAL_VERSION
        OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
      message(STATUS "Metal version: ${MLX_METAL_VERSION}")
