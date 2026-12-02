@@ -110,14 +110,14 @@ jobs:
           export MLX_SRC_FILENAME="mlx-v${MLX_VERSION}.tar.gz"
           curl -fSL "https://github.com/ml-explore/mlx/archive/refs/tags/v${MLX_VERSION}.tar.gz" -o "${MLX_SRC_FILENAME}"
 
+      - name: Set up QEMU
+        if: steps.build-check.outputs.build == 'true' && matrix.job.arch != 'x86_64' && matrix.job.arch != 'aarch64'
+        uses: docker/setup-qemu-action@v4
+
       - name: Pull docker image
         if: steps.build-check.outputs.build == 'true'
         run: |
           sudo docker pull --platform="${{ matrix.job.platform }}" "${{ steps.build-check.outputs.image }}"
-          if [ "${{ matrix.job.arch }}" != "$(uname -m)" ]; then
-            sudo apt-get update
-            sudo apt-get install -y binfmt-support qemu-user-static
-          fi
 
       - name: Compile
         if: steps.build-check.outputs.build == 'true'
